@@ -8,7 +8,8 @@ function buildSVG(canvas: RenderedCanvas, stats: LanguageEntry[], config:RenderC
     const canvasHeight = canvas.rows * (config.fontSize + config.charSpacing);
 
     // calculate legend column width based on font size and spacing + max columns that fit in canvas width
-    const colWidth = 12 * (config.fontSize + config.charSpacing); // fixed width of each column for language labels
+    const maxEntryLen = Math.max(...stats.map(s => `${s.char} ${s.name} (${s.percentage.toFixed(1)}%)`.length));
+    const colWidth = Math.ceil(maxEntryLen * config.fontSize * 0.6) + config.padding
     const maxCols = Math.floor(canvasWidth / colWidth);
 
     // calculate legend dimensions based on number of languages and font size
@@ -31,15 +32,16 @@ function buildSVG(canvas: RenderedCanvas, stats: LanguageEntry[], config:RenderC
             svg += `<text x="${config.padding + col * cellSize}" y="${config.padding + (row + 1) * cellSize}" font-family="${config.fontFamily}" font-size="${config.fontSize}" fill="${config.textColor}">${canvas.grid[row][col]}</text>`;
         }
     }
-    // add legend entries below canvas
-    const legendY = canvasHeight + config.padding * 2; // start of legend area below canvas
+    const legendY = canvasHeight + config.padding * 2;
+    const legendTotalWidth = Math.min(stats.length, maxCols) * colWidth;
+    const legendOffsetX = (totalWidth - legendTotalWidth) / 2;
     for (let i = 0; i < stats.length; i++) {
         const currentCol = i % maxCols;
         const currentRow = Math.floor(i / maxCols);
-        const x = config.padding + currentCol * colWidth;
+        const x = legendOffsetX + currentCol * colWidth;
         const y = legendY + currentRow * (config.fontSize * 2);
         svg += `<text x="${x}" y="${y}" font-family="${config.fontFamily}" font-size="${config.fontSize}" fill="${config.textColor}">${escapeXml(stats[i].char)} ${escapeXml(stats[i].name)} (${stats[i].percentage.toFixed(1)}%)</text>`;
-    }
+    } 
     svg += `</svg>`;
     return svg;
 }

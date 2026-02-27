@@ -1,4 +1,4 @@
-import { CharmapEntry, LanguageEntry, LanguageStat } from "./types";
+import { CharmapEntry, LanguageEntry, LanguageStat, Mask, RenderConfig } from "./types";
 
 // default symbol pool for density mapping
 const SYMBOL_POOL = ['█', '▓', '▒', '░', '@', '#', '$', '%', '&', '*', '+','=', '~', '^']      
@@ -30,4 +30,37 @@ function buildLanguageEntries(stats: LanguageStat[], charmap: CharmapEntry[]): L
     });
 }
 
-export { mapLanguagesToChars, buildLanguageEntries };
+// map languages to chars based on frequency matching with char distribution in mask
+function mapLanguagesByFrequency(mask: Mask, stats: LanguageStat[], config: RenderConfig): LanguageEntry[] {
+    const rampLen = config.densityRamp.length;
+    let totalPixels = 0;
+    const charCounts = new Map<string, number>();
+    for (const row of mask) {
+        for (const val of row) {
+            const index = Math.floor((1 - val / 255) * (rampLen - 1));
+            const char = config.densityRamp[index];
+            charCounts.set(char, (charCounts.get(char) ?? 0) + 1);
+            totalPixels++;
+        }
+    }
+    const charPct = new Map<string, number>();
+    for (const [char, count] of charCounts) {
+        charPct.set(char, (count / totalPixels) * 100);
+    }
+    const sortedStats = [...stats].sort((a, b) => b.bytes - a.bytes);
+    const totalBytes = sortedStats.reduce((sum, s) => sum + s.bytes, 0);
+    const available = new Map(charPct);
+    return sortedStats.map(stat => {
+        const langPct = totalBytes > 0 ? (stat.bytes / totalBytes) * 100 : 0;
+        let bestChar = '?';
+        let bestDiff = Infinity;
+        for (const [char, pct] of available) {
+            const diff = Math.abs(pct - langPct);
+            if (diff < bestDiff) { bestDiff = diff; bestChar = char; }
+        }
+        available.delete(bestChar);
+        return { name: stat.name, bytes: stat.bytes, percentage: langPct, char: bestChar };
+    });
+}
+
+export { mapLanguagesToChars, buildLanguageEntries, mapLanguagesByFrequency };

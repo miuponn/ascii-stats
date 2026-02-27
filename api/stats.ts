@@ -1,7 +1,7 @@
 import path from 'path';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { fetchLanguageStats } from '../src/github';
-import { mapLanguagesToChars, buildLanguageEntries } from '../src/charmap';
+import { mapLanguagesByFrequency } from '../src/charmap';
 import { loadMask } from '../src/mask';
 import { renderCanvas } from '../src/renderer';
 import { buildSVG } from '../src/svg';
@@ -16,18 +16,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!username) {
         return res.status(400).send('Missing username');
     }
-    const maskPath = path.join(__dirname, '../src/assets/nudaeng.jpg'); // path to mask image
-    const [entries, mask] = await Promise.all([
-        fetchLanguageStats(username).then(stats => {
-            stats.sort((a, b) => b.bytes - a.bytes);
-            const totalBytes = stats.reduce((sum, stat) => sum + stat.bytes, 0);
-            const filtered = stats.filter(stat => (stat.bytes / totalBytes) * 100 >= MIN_PERCENT)
-                                  .slice(0, MAX_LANGUAGES);
-            const charmap = mapLanguagesToChars(filtered);
-            return buildLanguageEntries(filtered, charmap);
-        }),
+    const maskPath = path.join(__dirname, '../src/assets/mask.png');
+    const [rawStats, mask] = await Promise.all([
+        fetchLanguageStats(username),
         loadMask(maskPath, DEFAULT_CONFIG)
     ]);
+    rawStats.sort((a, b) => b.bytes - a.bytes);
+    const totalBytes = rawStats.reduce((sum, s) => sum + s.bytes, 0);
+    const filtered = rawStats.filter(s => (s.bytes / totalBytes) * 100 >= MIN_PERCENT).slice(0, MAX_LANGUAGES);
+    const entries = mapLanguagesByFrequency(mask, filtered, DEFAULT_CONFIG);
     const canvas = renderCanvas(mask, DEFAULT_CONFIG);
     const svg = buildSVG(canvas, entries, DEFAULT_CONFIG);
     res.setHeader('Content-Type', 'image/svg+xml');

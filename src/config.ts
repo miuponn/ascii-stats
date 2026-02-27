@@ -17,6 +17,7 @@ const DEFAULT_CONFIG: RenderConfig = {
     symbolPool: ['█', '▓', '▒', '░', '@', '#', '$', '%', '&', '*', '+','=', '~', '^'],
     showLanguageNames: true,
     showPercentages: true,
+    gamma: 1.8,
 }
 
 export { DEFAULT_CONFIG };

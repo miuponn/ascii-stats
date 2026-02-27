@@ -32,10 +32,12 @@ async function loadMask(filePath: string, config: RenderConfig): Promise<Mask> {
     const minDensity = Math.min(...mask.flat());
     const maxDensity = Math.max(...mask.flat());
     if (maxDensity === minDensity) return mask; // avoid division by zero if image is uniform
+    const gamma = config.gamma ?? 1;
     for (let y = 0; y < mask.length; y++) {
         for (let x = 0; x < mask[y].length; x++) {
-            if (maxDensity === minDensity) return mask; // avoid division by zero if image is uniform
-            mask[y][x] = Math.round((mask[y][x] - minDensity) / (maxDensity - minDensity) * 255);
+            if (maxDensity === minDensity) return mask;
+            const normalized = (mask[y][x] - minDensity) / (maxDensity - minDensity);
+            mask[y][x] = Math.round(Math.pow(normalized, gamma) * 255);
         }
     }
     return mask;

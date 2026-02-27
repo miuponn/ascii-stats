@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/stats.ts": {
+      "includeFiles": "src/assets/**"
+    }
+  }
+}

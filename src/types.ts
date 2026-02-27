@@ -32,6 +32,7 @@ export type RenderConfig = {
     charSpacing: number;
     rejectTopN: number;
     densityRamp: string[];
+    gamma ?: number;
     // invert: boolean;
     
 }
