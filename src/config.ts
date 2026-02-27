@@ -2,7 +2,7 @@ import { RenderConfig } from "./types";
 
 // default render config
 const DEFAULT_CONFIG: RenderConfig = {
-    fontSize: 10, 
+    fontSize: 7, 
     fontFamily: 'monospace',
     textColor: '#000000',
     backgroundColor: 'none',
@@ -11,7 +11,9 @@ const DEFAULT_CONFIG: RenderConfig = {
     borderRadius: 6,
     padding: 16,
     charSpacing: 0,
-    densityRamp: ' .,:;+*#%@█', // light to dark
+    rejectTopN: 0,
+    // invert: false,
+    densityRamp: [' ', '.', ':', '-', '=', '+', '*', '#', '%', '@'],
     symbolPool: ['█', '▓', '▒', '░', '@', '#', '$', '%', '&', '*', '+','=', '~', '^'],
     showLanguageNames: true,
     showPercentages: true,

@@ -8,7 +8,7 @@ export type LanguageEntry = {
     name: string;
     bytes: number;
     percentage: number;
-    char: string;
+    ramp: string[];
 }
 
 export type Mask = number[][];
@@ -28,15 +28,17 @@ export type RenderConfig = {
     showPercentages: boolean;
 
     // charSet: 1 | 2 | 3;
-    symbolPool: string[];
+    symbolPool: string[][];
     charSpacing: number;
-    densityRamp: string;
+    rejectTopN: number;
+    densityRamp: string[];
+    // invert: boolean;
     
 }
 
 export type CharmapEntry = {
     language: string;
-    char: string;
+    ramp: string[];
 }
 
 export type RenderedCanvas = {

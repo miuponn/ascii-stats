@@ -1,14 +1,17 @@
 import { Jimp } from "jimp";
-import { Mask } from "./types";
+import { Mask, RenderConfig } from "./types";
 
-const MAX_COLS = 50; // max width of mask in chars
-const MAX_ROWS = 30;
+const MAX_WIDTH_PX = 600; // max width of mask in pixels
+const MAX_HEIGHT_PX = 600; // max height of mask in pixels
 
 // load mask image and convert to grayscale (0-255) density map
-async function loadMask(filePath: string): Promise<Mask> {
+async function loadMask(filePath: string, config: RenderConfig): Promise<Mask> {
     const image = await Jimp.read(filePath);
     // scale image to fit max dimensions + preserve aspect ratio
-    const scale = Math.min(MAX_COLS / image.width, MAX_ROWS / image.height);
+    const cellSize = config.fontSize + config.charSpacing;
+    const maxCols = Math.floor(MAX_WIDTH_PX / cellSize);
+    const maxRows = Math.floor(MAX_HEIGHT_PX / cellSize);
+    const scale = Math.min(maxCols / image.width, maxRows / image.height);
     const newWidth = Math.floor(image.width * scale);
     const newHeight = Math.floor(image.height * scale);
 
@@ -28,9 +31,9 @@ async function loadMask(filePath: string): Promise<Mask> {
     // histogram stretching to normalize density
     const minDensity = Math.min(...mask.flat());
     const maxDensity = Math.max(...mask.flat());
+    if (maxDensity === minDensity) return mask; // avoid division by zero if image is uniform
     for (let y = 0; y < mask.length; y++) {
         for (let x = 0; x < mask[y].length; x++) {
-            if (maxDensity === minDensity) return mask; // avoid division by zero if image is uniform
             mask[y][x] = Math.round((mask[y][x] - minDensity) / (maxDensity - minDensity) * 255);
         }
     }
