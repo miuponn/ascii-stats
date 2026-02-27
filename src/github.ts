@@ -14,14 +14,12 @@ type LanguageResponse = {
 
 // parallel fetching of language stats for all repos, then aggregate totals
 async function fetchLanguageStats(username: string): Promise<LanguageStat[]> {
-    console.log('token:', process.env.GITHUB_TOKEN?.slice(0, 10));
     const response = await fetch(`https://api.github.com/users/${username}/repos`, {
         headers: {
             Authorization: `token ${process.env.GITHUB_TOKEN}`
         }
     });
     const repos: GitHubRepo[] = await response.json() as GitHubRepo[];
-    console.log(repos);
 
     // fetch language stats for each repo in parallel
     const languageStats = await Promise.all(

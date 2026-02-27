@@ -34,6 +34,7 @@ async function loadMask(filePath: string, config: RenderConfig): Promise<Mask> {
     if (maxDensity === minDensity) return mask; // avoid division by zero if image is uniform
     for (let y = 0; y < mask.length; y++) {
         for (let x = 0; x < mask[y].length; x++) {
+            if (maxDensity === minDensity) return mask; // avoid division by zero if image is uniform
             mask[y][x] = Math.round((mask[y][x] - minDensity) / (maxDensity - minDensity) * 255);
         }
     }

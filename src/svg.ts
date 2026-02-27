@@ -38,7 +38,7 @@ function buildSVG(canvas: RenderedCanvas, stats: LanguageEntry[], config:RenderC
         const currentRow = Math.floor(i / maxCols);
         const x = config.padding + currentCol * colWidth;
         const y = legendY + currentRow * (config.fontSize * 2);
-        svg += `<text x="${x}" y="${y}" font-family="${config.fontFamily}" font-size="${config.fontSize}" fill="${config.textColor}">${escapeXml(stats[i].ramp[Math.floor(stats[i].ramp.length / 2)])} ${escapeXml(stats[i].name)} (${stats[i].percentage.toFixed(1)}%)</text>`;
+        svg += `<text x="${x}" y="${y}" font-family="${config.fontFamily}" font-size="${config.fontSize}" fill="${config.textColor}">${escapeXml(stats[i].char)} ${escapeXml(stats[i].name)} (${stats[i].percentage.toFixed(1)}%)</text>`;
     }
     svg += `</svg>`;
     return svg;
